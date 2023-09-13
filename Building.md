@@ -1,0 +1,3 @@
+- start database docker container;
+- mvn clean install
+- start Entrypoint.java
