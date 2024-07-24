@@ -1,14 +1,15 @@
-Welcome to the documentation for handling Flyway migrations in our project. This guide covers setting up Flyway with the Maven plugin, running migrations locally, using Docker for integration tests, and integrating with CI/CD pipelines.
+Welcome to the documentation for handling Flyway migrations in our project. This guide covers setting up Flyway with the Maven plugin, running migrations locally, using Docker for integration tests, and integrating with CI/CD pipelines. 
 
 ## 📚 Table of Contents
 
 1. [Overview](#overview)
 2. [Setting Up Flyway with Maven](#setting-up-flyway-with-maven)
-3. [Running Migrations Locally](#running-migrations-locally)
-4. [Docker Integration for Integration Tests](#docker-integration-for-integration-tests)
-5. [CI/CD Integration](#cicd-integration)
-6. [Style Guide](#style-guide)
-7. [Troubleshooting](#troubleshooting)
+3. [Project Structure for Migrations](#project-structure-for-migrations)
+4. [Running Migrations Locally](#running-migrations-locally)
+5. [Docker Integration for Integration Tests](#docker-integration-for-integration-tests)
+6. [CI/CD Integration](#cicd-integration)
+7. [Style Guide](#style-guide)
+8. [Troubleshooting](#troubleshooting)
 
 ## 📝 Overview
 
@@ -28,9 +29,17 @@ Flyway is a database migration tool that allows you to version control your data
                <artifactId>flyway-maven-plugin</artifactId>
                <version>9.16.0</version> <!-- Use the latest stable version -->
                <configuration>
-                   <url>jdbc:mysql://localhost:3306/yourdb</url>
-                   <user>youruser</user>
-                   <password>yourpassword</password>
+                   <url>${database.url}</url>
+                   <user>${database.user}</user>
+                   <password>${database.password}</password>
+                   <schemas>
+                       <schema>public</schema>
+                   </schemas>
+                   <cleanDisabled>false</cleanDisabled>
+                   <locations>
+                       <location>filesystem:src/main/resources/db/migrations/common</location>
+                       <location>filesystem:src/main/resources/db/migrations/main</location>
+                   </locations>
                </configuration>
            </plugin>
        </plugins>
@@ -42,14 +51,22 @@ Flyway is a database migration tool that allows you to version control your data
    Configure Flyway properties such as `url`, `user`, and `password` in your `pom.xml` or `application.properties`:
 
    ```properties
-   flyway.url=jdbc:mysql://localhost:3306/yourdb
-   flyway.user=youruser
-   flyway.password=yourpassword
+   database.url=jdbc:mysql://localhost:3306/yourdb
+   database.user=youruser
+   database.password=yourpassword
+
+   database.tests.url=jdbc:postgresql://127.0.0.1:5433/carrenttests
+   database.tests.user=localtestuser
+   database.tests.password=localtestpassword
    ```
 
 3. **Create Migration Scripts**
 
-   Place your migration scripts in `src/main/resources/db/migration`. Name them following Flyway's naming convention, e.g., `V1__Initial_setup.sql`, `V2__Add_users_table.sql`.
+   Place your migration scripts in the following directory structure:
+
+   - `src/main/resources/db/migrations/common`: Initial migration scripts.
+   - `src/main/resources/db/migrations/main`: Scripts for changes to the initial state.
+   - `src/main/resources/db/migrations/tests`: Scripts for inserting predefined data for integration tests.
 
 4. **Run Flyway Migrations**
 
@@ -58,6 +75,21 @@ Flyway is a database migration tool that allows you to version control your data
    ```bash
    mvn flyway:migrate
    ```
+
+## 📁 Project Structure for Migrations
+
+Your migration scripts are organized into the following folders within the `src/main/resources/db/migrations` directory:
+
+- **`common/`**: Contains initial schema migration scripts.
+- **`main/`**: Contains scripts for changes to the initial schema.
+- **`tests/`**: Contains scripts for setting up test data.
+
+You might also consider adding additional folders in the future for managing:
+
+- **Views**: `src/main/resources/db/migrations/views`
+- **Triggers**: `src/main/resources/db/migrations/triggers`
+- **Stored Procedures**: `src/main/resources/db/migrations/procedures`
+- **Indexes**: `src/main/resources/db/migrations/indexes`
 
 ## 🖥️ Running Migrations Locally
 
@@ -97,20 +129,19 @@ Flyway is a database migration tool that allows you to version control your data
    version: '3.8'
    services:
      db:
-       image: mysql:8.0
+       image: postgres:15
        environment:
-         MYSQL_ROOT_PASSWORD: root
-         MYSQL_DATABASE: yourdb
-         MYSQL_USER: user
-         MYSQL_PASSWORD: password
+         POSTGRES_USER: user
+         POSTGRES_PASSWORD: password
+         POSTGRES_DB: yourdb
        ports:
-         - "3306:3306"
+         - "5432:5432"
      app:
        build: .
        depends_on:
          - db
        environment:
-         SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/yourdb
+         SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/yourdb
          SPRING_DATASOURCE_USERNAME: user
          SPRING_DATASOURCE_PASSWORD: password
    ```
@@ -194,4 +225,4 @@ For additional help, please consult the [Flyway Documentation](https://flywaydb.
 
 ---
 
-Feel free to adjust any details or add more emojis to better suit your project's needs!
+Feel free to adjust or expand upon this documentation to better fit your project's specific needs or to include any additional details you find relevant.
