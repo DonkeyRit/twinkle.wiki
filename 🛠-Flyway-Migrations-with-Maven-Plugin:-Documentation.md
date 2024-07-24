@@ -3,17 +3,72 @@ Welcome to the documentation for handling Flyway migrations in our project. This
 ## 📚 Table of Contents
 
 1. [Overview](#overview)
-2. [Setting Up Flyway with Maven](#setting-up-flyway-with-maven)
-3. [Project Structure for Migrations](#project-structure-for-migrations)
-4. [Running Migrations Locally](#running-migrations-locally)
-5. [Docker Integration for Integration Tests](#docker-integration-for-integration-tests)
-6. [CI/CD Integration](#cicd-integration)
-7. [Style Guide](#style-guide)
-8. [Troubleshooting](#troubleshooting)
+2. [Project Structure for Migrations](#project-structure-for-migrations)
+3. [Style Guide](#style-guide)
+4. [Troubleshooting](#troubleshooting)
+5. [Setting Up Flyway with Maven](#setting-up-flyway-with-maven)
+6. [Running Migrations Locally](#running-migrations-locally)
+7. [Docker Integration for Integration Tests](#docker-integration-for-integration-tests)
+8. [CI/CD Integration](#cicd-integration)
 
 ## 📝 Overview
 
 Flyway is a database migration tool that allows you to version control your database schema changes. Using Flyway with Maven simplifies the migration process by integrating it directly into your build lifecycle.
+
+## 📁 Project Structure for Migrations
+
+The migration scripts are organized within a dedicated Maven project with the following configuration:
+
+```xml
+<modelVersion>4.0.0</modelVersion>
+<artifactId>dal.migrations</artifactId>
+<version>1.0-SNAPSHOT</version>
+<name>dal.migrations</name>
+```
+
+### Directory Layout
+
+In the project folder structure, you will find the migration scripts located at:
+
+- **`twinkle/twinkle-app/twinkle.dal.migrations/`**: Contains the Maven project for migrations.
+
+The scripts are organized into the following directories:
+
+- **`src/main/resources/db/migrations/common/`**: Initial schema migration scripts.
+- **`src/main/resources/db/migrations/main/`**: Scripts for changes to the initial schema.
+- **`src/main/resources/db/migrations/tests/`**: Scripts for inserting predefined data for integration tests.
+
+Future additions might include separate folders for:
+
+- **Views**: `src/main/resources/db/migrations/views/`
+- **Triggers**: `src/main/resources/db/migrations/triggers/`
+- **Stored Procedures**: `src/main/resources/db/migrations/procedures/`
+- **Indexes**: `src/main/resources/db/migrations/indexes/`
+
+## 🖋️ Style Guide
+
+1. **Migration Script Naming**
+
+   - Use the format `V<version>__<description>.sql`, e.g., `V1__Initial_setup.sql`.
+   - Descriptions should be concise and indicative of the change.
+
+2. **SQL Best Practices**
+
+   - Write clear, well-commented SQL statements.
+   - Use transactions where appropriate to ensure atomicity.
+
+3. **Documentation**
+
+   - Keep migration documentation up to date.
+   - Provide context and explanations for significant changes.
+
+## 🛠️ Troubleshooting
+
+- **Migration Errors:** Check Flyway logs for detailed error messages. Ensure database credentials and URLs are correct.
+- **Docker Issues:** Verify Docker configurations and logs for any issues related to container startup and database connections.
+- **CI/CD Failures:** Review CI/CD logs to identify problems related to build steps or database access.
+
+For additional help, please consult the [Flyway Documentation](https://flywaydb.org/documentation/) or reach out to the project maintainers.
 
 ## ⚙️ Setting Up Flyway with Maven
 
@@ -75,21 +130,6 @@ Flyway is a database migration tool that allows you to version control your data
    ```bash
    mvn flyway:migrate
    ```
-
-## 📁 Project Structure for Migrations
-
-Your migration scripts are organized into the following folders within the `src/main/resources/db/migrations` directory:
-
-- **`common/`**: Contains initial schema migration scripts.
-- **`main/`**: Contains scripts for changes to the initial schema.
-- **`tests/`**: Contains scripts for setting up test data.
-
-You might also consider adding additional folders in the future for managing:
-
-- **Views**: `src/main/resources/db/migrations/views`
-- **Triggers**: `src/main/resources/db/migrations/triggers`
-- **Stored Procedures**: `src/main/resources/db/migrations/procedures`
-- **Indexes**: `src/main/resources/db/migrations/indexes`
 
 ## 🖥️ Running Migrations Locally
 
@@ -197,32 +237,3 @@ You might also consider adding additional folders in the future for managing:
 2. **Database Configuration**
 
    Ensure your CI environment has access to the database and that Flyway configurations are set correctly.
-
-## 🖋️ Style Guide
-
-1. **Migration Script Naming**
-
-   - Use the format `V<version>__<description>.sql`, e.g., `V1__Initial_setup.sql`.
-   - Descriptions should be concise and indicative of the change.
-
-2. **SQL Best Practices**
-
-   - Write clear, well-commented SQL statements.
-   - Use transactions where appropriate to ensure atomicity.
-
-3. **Documentation**
-
-   - Keep migration documentation up to date.
-   - Provide context and explanations for significant changes.
-
-## 🛠️ Troubleshooting
-
-- **Migration Errors:** Check Flyway logs for detailed error messages. Ensure database credentials and URLs are correct.
-- **Docker Issues:** Verify Docker configurations and logs for any issues related to container startup and database connections.
-- **CI/CD Failures:** Review CI/CD logs to identify problems related to build steps or database access.
-
-For additional help, please consult the [Flyway Documentation](https://flywaydb.org/documentation/) or reach out to the project maintainers.
-
----
-
-Feel free to adjust or expand upon this documentation to better fit your project's specific needs or to include any additional details you find relevant.
